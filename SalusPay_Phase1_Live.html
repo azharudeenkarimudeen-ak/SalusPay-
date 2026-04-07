@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalusPay — Phase 1 Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#EEF4F3;color:#1a2e2d;min-height:100vh;font-size:14px}
+:root{
+  --t:#0B7B7B;--td:#085F5F;--tl:#E3F2F1;--tm:#9FD5D0;
+  --g:#1E7A4A;--gl:#E6F4EC;
+  --a:#B45300;--al:#FFF3E0;
+  --r:#C62828;--rl:#FFEBEE;
+  --b:#1251A3;--bl:#E8F0FE;
+  --ink:#1a2e2d;--ink2:#3d5554;--ink3:#6b8180;
+  --bg:#EEF4F3;--sur:#fff;--sur2:#F5FAF9;--sur3:#E8F0EF;
+  --brd:#D0E4E2;--brd2:#B0CDCA;
+  --r8:8px;--r12:12px;--r16:16px;--r20:20px
+}
+
+/* NAV */
+.nav{background:var(--td);color:#fff;position:sticky;top:0;z-index:300;box-shadow:0 2px 16px rgba(0,0,0,.22)}
+.nav-top{display:flex;align-items:center;padding:0 20px;min-height:52px;gap:0}
+.brand{padding:0 20px 0 0;border-right:1px solid rgba(255,255,255,.15);margin-right:8px}
+.brand-name{font-size:19px;font-weight:700;letter-spacing:-.3px}
+.brand-tag{font-size:10px;opacity:.5;letter-spacing:.08em;margin-top:1px}
+.nav-tabs{display:flex;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.ntab{padding:0 16px;height:52px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:rgba(255,255,255,.55);cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;white-space:nowrap;transition:all .15s}
+.ntab.active{color:#fff;border-bottom-color:#4ECDC4}
+.ntab:hover:not(.active){color:rgba(255,255,255,.82)}
+.nav-state{border-left:1px solid rgba(255,255,255,.15);padding:0 18px;display:flex;align-items:center;gap:10px;min-width:180px}
+.pulse{width:7px;height:7px;border-radius:50%;background:#4ECDC4;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hdr-bal{font-size:13px;font-weight:500;color:#fff}
+.hdr-bal small{font-size:10px;opacity:.55;display:block}
+
+/* TOAST */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.toast{padding:11px 18px;border-radius:10px;font-size:13px;font-weight:500;color:#fff;max-width:310px;animation:tin .2s ease;pointer-events:none}
+.t-ok{background:#1E7A4A}.t-err{background:#C62828}.t-info{background:#085F5F}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* PANELS */
+.panel{display:none;padding:20px 22px 50px;max-width:1320px;margin:0 auto;animation:fade .18s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:.3}to{opacity:1}}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* CARDS */
+.card{background:var(--sur);border-radius:var(--r12);border:1px solid var(--brd);padding:16px 18px}
+.card-t{border-left:4px solid var(--t);background:var(--tl)}
+.card-g{border-left:4px solid var(--g);background:var(--gl)}
+.card-a{border-left:4px solid var(--a);background:var(--al)}
+.card-r{border-left:4px solid var(--r);background:var(--rl)}
+.card-b{border-left:4px solid var(--b);background:var(--bl)}
+.card h3{font-size:13px;font-weight:600;margin-bottom:4px}
+.card p{font-size:12px;color:var(--ink3);line-height:1.5}
+
+/* METRIC CARDS */
+.metric{background:var(--sur);border-radius:var(--r8);border:1px solid var(--brd);padding:13px 15px}
+.metric .ml{font-size:10px;font-weight:600;color:var(--ink3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px}
+.metric .mv{font-size:21px;font-weight:700;color:var(--td);font-feature-settings:'tnum'}
+.metric .ms{font-size:11px;color:var(--ink3);margin-top:3px}
+.up{color:var(--g)!important}.dn{color:var(--r)!important}
+
+/* SECTION TITLE */
+.stitle{font-size:12px;font-weight:700;color:var(--td);letter-spacing:.06em;text-transform:uppercase;margin:16px 0 10px;display:flex;align-items:center;gap:8px}
+.stitle::after{content:'';flex:1;height:1px;background:var(--brd)}
+
+/* PAGE HEADER */
+.phdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.phdr h2{font-size:19px;font-weight:700;color:var(--td)}
+.phdr p{font-size:12px;color:var(--ink3);margin-top:2px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 16px;border-radius:var(--r8);border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all .12s;font-family:inherit}
+.btn-p{background:var(--t);color:#fff}.btn-p:hover{background:var(--td)}
+.btn-s{background:var(--g);color:#fff}.btn-s:hover{background:#155f38}
+.btn-d{background:var(--r);color:#fff}
+.btn-o{background:#fff;color:var(--t);border:1.5px solid var(--t)}.btn-o:hover{background:var(--tl)}
+.btn-g{background:var(--sur2);color:var(--ink2);border:1px solid var(--brd)}.btn-g:hover{background:var(--sur3)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-xs{padding:3px 9px;font-size:11px}
+.btn-w{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed!important}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.bg-t{background:var(--tl);color:var(--td)}
+.bg-g{background:var(--gl);color:var(--g)}
+.bg-a{background:var(--al);color:var(--a)}
+.bg-r{background:var(--rl);color:var(--r)}
+.bg-b{background:var(--bl);color:var(--b)}
+.bg-gray{background:var(--sur3);color:var(--ink2)}
+
+/* TABS */
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.stab{padding:5px 13px;border-radius:20px;border:1px solid var(--brd);font-size:12px;font-weight:500;cursor:pointer;background:#fff;color:var(--ink2);transition:all .12s}
+.stab.on{background:var(--t);color:#fff;border-color:var(--t)}
+
+/* FORM */
+.frow{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}
+.frow label{font-size:10px;font-weight:700;color:var(--ink3);letter-spacing:.05em;text-transform:uppercase}
+.frow input,.frow select,.frow textarea{padding:8px 12px;border:1.5px solid var(--brd2);border-radius:var(--r8);font-size:13px;width:100%;background:#fff;color:var(--ink);font-family:inherit;transition:border .12s}
+.frow input:focus,.frow select:focus{outline:none;border-color:var(--t);box-shadow:0 0 0 3px rgba(11,123,123,.1)}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:var(--td);color:#fff;padding:9px 12px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.05em;white-space:nowrap}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--brd);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--sur2)}
+.tbl-wrap{border-radius:var(--r12);overflow:hidden;border:1px solid var(--brd)}
+
+/* SIDEBAR */
+.sblayout{display:grid;grid-template-columns:185px 1fr;gap:14px}
+.sb{background:var(--sur);border-radius:var(--r12);border:1px solid var(--brd);padding:10px;height:fit-content}
+.sb-sec{font-size:10px;font-weight:700;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;padding:10px 10px 4px}
+.sb-item{padding:8px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink2);margin-bottom:2px;transition:all .12s}
+.sb-item:hover,.sb-item.on{background:var(--tl);color:var(--td)}
+
+/* PROGRESS */
+.prog{background:var(--sur3);border-radius:20px;height:8px;overflow:hidden}
+.prog-fill{height:100%;border-radius:20px;background:var(--t);transition:width .4s}
+.prog-a{background:var(--a)}.prog-r{background:var(--r)}
+
+/* WALLET CARD */
+.wcard{background:linear-gradient(135deg,#085F5F 0%,#0B9B8A 100%);border-radius:16px;padding:22px;color:#fff;position:relative;overflow:hidden;margin-bottom:14px}
+.wcard::before,.wcard::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.06)}
+.wcard::before{width:140px;height:140px;right:-30px;top:-30px}
+.wcard::after{width:90px;height:90px;right:60px;bottom:-35px}
+
+/* PHONE */
+.phone{width:296px;border-radius:28px;border:3px solid #1a1a1a;overflow:hidden;background:#fff;box-shadow:0 8px 32px rgba(0,0,0,.22);flex-shrink:0}
+.ph-bar{background:#111;padding:9px 20px;display:flex;justify-content:space-between}
+.ph-bar span{color:#fff;font-size:10px;font-family:monospace}
+.ph-wa-hdr{background:#075E54;padding:10px 14px;display:flex;align-items:center;gap:9px}
+.ph-body{background:#E5DDD5;padding:12px;min-height:360px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:400px}
+.wab{padding:9px 12px;border-radius:10px;max-width:88%;font-size:12px;line-height:1.5}
+.wab-in{background:#fff;align-self:flex-start;border-bottom-left-radius:2px}
+.wab-out{background:#DCF8C6;align-self:flex-end;border-bottom-right-radius:2px}
+.wab-ok{background:#E8F5E9!important;border-left:2px solid var(--g)}
+.wats{font-size:10px;color:#999;margin-top:3px;text-align:right}
+.ph-inp{background:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;border-top:1px solid #ddd}
+.ph-inp input{flex:1;border:1px solid #ddd;border-radius:18px;padding:6px 11px;font-size:11px;font-family:inherit}
+.snd{width:28px;height:28px;border-radius:50%;background:#25D366;border:none;cursor:pointer;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+
+/* KIOSK */
+.kframe{background:#1a2332;border-radius:18px;padding:16px;max-width:440px;margin:0 auto}
+.kscr{background:#fff;border-radius:10px;padding:18px;min-height:370px}
+.kbtn{width:100%;padding:13px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:8px;font-family:inherit;transition:all .12s}
+.kbtn-p{background:var(--t);color:#fff}.kbtn-p:hover{background:var(--td)}
+.kbtn-s{background:var(--sur2);color:var(--td);border:1px solid var(--brd)}.kbtn-s:hover{background:var(--tl)}
+
+/* ALERTS */
+.alrt{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:10px;margin-bottom:8px}
+.alrt-h{background:var(--rl);border-left:3px solid var(--r)}
+.alrt-m{background:var(--al);border-left:3px solid var(--a)}
+.alrt-l{background:var(--gl);border-left:3px solid var(--g)}
+.adot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.alrt-h .adot{background:var(--r)}.alrt-m .adot{background:var(--a)}.alrt-l .adot{background:var(--g)}
+
+/* FLASH ANIMATION */
+@keyframes fup{0%{background:#E8F5E9}100%{background:transparent}}
+@keyframes fdn{0%{background:#FFEBEE}100%{background:transparent}}
+.flash-up{animation:fup .7s ease}.flash-dn{animation:fdn .7s ease}
+
+hr{border:none;border-top:1px solid var(--brd);margin:12px 0}
+</style>
+</head>
+<body>
+
+<div id="toasts"></div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-top">
+    <div class="brand">
+      <div class="brand-name">SalusPay</div>
+      <div class="brand-tag">PHASE 1 · LIVE DEMO</div>
+    </div>
+    <div class="nav-tabs">
+      <button class="ntab active" onclick="goTab('patient',this)">👤 Patient Wallet</button>
+      <button class="ntab" onclick="goTab('billing',this)">🏥 Billing Staff</button>
+      <button class="ntab" onclick="goTab('finance',this)">📊 Finance Dashboard</button>
+      <button class="ntab" onclick="goTab('leakage',this)">🔍 Leakage Detection</button>
+      <button class="ntab" onclick="goTab('kiosk',this)">🖥️ Kiosk</button>
+      <button class="ntab" onclick="goTab('loyalty',this)">⭐ Loyalty & CareCircle</button>
+      <button class="ntab" onclick="goTab('discharge',this)">📋 Discharge Settlement</button>
+      <button class="ntab" onclick="goTab('admin',this)">⚙️ Admin</button>
+    </div>
+    <div class="nav-state">
+      <div class="pulse"></div>
+      <div class="hdr-bal"><small>Priya's wallet</small>₹<span id="H_bal">83,500</span></div>
+      <div class="hdr-bal"><small>Points</small><span id="H_pts">1,240</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PATIENT WALLET ═══ -->
+<div class="panel on" id="pan-patient">
+  <div class="phdr">
+    <div><h2>Patient Wallet</h2><p>Live wallet — every action updates balance, points, history and WhatsApp instantly</p></div>
+    <button class="btn btn-g btn-sm" onclick="resetAll()">↺ Reset demo</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 300px;gap:14px;align-items:start">
+
+    <!-- Left: wallet card + load + refund -->
+    <div>
+      <!-- Wallet Card -->
+      <div class="wcard">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+          <div>
+            <div style="font-size:10px;opacity:.55;letter-spacing:.08em">SALUSPAY WALLET</div>
+            <div style="font-size:17px;font-weight:700;margin-top:2px">Priya Ramesh</div>
+          </div>
+          <span id="W_tier_badge" style="background:rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px">GOLD</span>
+        </div>
+        <div id="W_bal" style="font-size:34px;font-weight:700;letter-spacing:-1px">₹83,500</div>
+        <div style="font-size:11px;opacity:.55;margin-bottom:14px">Available balance</div>
+        <div style="display:flex;gap:20px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)">
+          <div><div style="font-size:9px;opacity:.5;text-transform:uppercase;letter-spacing:.06em">UHID</div><div style="font-size:13px;font-weight:600">APC-00421</div></div>
+          <div><div style="font-size:9px;opacity:.5;text-transform:uppercase;letter-spacing:.06em">POINTS</div><div id="W_pts" style="font-size:13px;font-weight:600">1,240 pts</div></div>
+          <div><div style="font-size:9px;opacity:.5;text-transform:uppercase;letter-spacing:.06em">TIER</div><div id="W_tier" style="font-size:13px;font-weight:600">Gold</div></div>
+        </div>
+      </div>
+
+      <!-- Load Wallet -->
+      <div class="card" style="margin-bottom:13px">
+        <div class="stitle">Load wallet</div>
+        <div class="stabs" id="lt">
+          <div class="stab on" onclick="swTab(this,'lt');show('lupi');hide('lcard','lnb','lcash')">UPI</div>
+          <div class="stab" onclick="swTab(this,'lt');show('lcard');hide('lupi','lnb','lcash')">Card</div>
+          <div class="stab" onclick="swTab(this,'lt');show('lnb');hide('lupi','lcard','lcash')">Net Banking</div>
+          <div class="stab" onclick="swTab(this,'lt');show('lcash');hide('lupi','lcard','lnb')">Cash</div>
+        </div>
+
+        <div id="lupi">
+          <div class="frow"><label>Amount to load (₹)</label><input type="number" id="LU_amt" value="20000" min="100" max="100000" oninput="updLabel('LU_amt','LU_lbl')"></div>
+          <div style="background:var(--sur2);border-radius:10px;padding:12px;text-align:center;margin-bottom:12px">
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:8px">Scan to load via UPI</div>
+            <div style="width:76px;height:76px;background:#fff;border:2px solid var(--t);border-radius:8px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink3)">QR</div>
+            <div style="font-size:11px;color:var(--ink3);margin-top:6px;font-family:monospace">priya@saluspay</div>
+          </div>
+          <button class="btn btn-p btn-w" onclick="doLoad('LU_amt','UPI')">Load ₹<span id="LU_lbl">20,000</span> via UPI</button>
+        </div>
+
+        <div id="lcard" style="display:none">
+          <div class="frow"><label>Amount (₹)</label><input type="number" id="LC_amt" value="50000" min="1000"></div>
+          <div class="frow"><label>Card number</label><input placeholder="•••• •••• •••• ••••" maxlength="19"></div>
+          <div class="g2"><div class="frow"><label>Expiry</label><input placeholder="MM/YY"></div><div class="frow"><label>CVV</label><input placeholder="•••" maxlength="3" type="password"></div></div>
+          <button class="btn btn-p btn-w" onclick="doLoad('LC_amt','Card')">Load via Card</button>
+        </div>
+
+        <div id="lnb" style="display:none">
+          <div class="frow"><label>Amount (₹)</label><input type="number" id="LN_amt" value="100000" min="1000"></div>
+          <div class="frow"><label>Bank</label><select><option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Axis Bank</option><option>Kotak Bank</option></select></div>
+          <button class="btn btn-p btn-w" onclick="doLoad('LN_amt','Net Banking')">Load via Net Banking</button>
+        </div>
+
+        <div id="lcash" style="display:none">
+          <div class="card card-a" style="margin-bottom:10px;font-size:12px">Patient pays cash at billing counter → staff credits wallet instantly → printed slip generated</div>
+          <div class="frow"><label>Cash amount (₹)</label><input type="number" id="LCH_amt" value="10000" min="100"></div>
+          <div class="frow"><label>Staff ID</label><input value="STAFF-042"></div>
+          <button class="btn btn-s btn-w" onclick="doLoad('LCH_amt','Cash at counter')">Credit to wallet + print slip</button>
+        </div>
+      </div>
+
+      <!-- Refund -->
+      <div class="card">
+        <div class="stitle">Request instant refund</div>
+        <div class="frow"><label>Refund amount (₹)</label><input type="number" id="R_amt" value="5000" min="100"></div>
+        <div class="frow"><label>Refund method</label>
+          <select id="R_method">
+            <option value="wallet">Keep in wallet (instant)</option>
+            <option value="upi">UPI — instant transfer</option>
+            <option value="neft">Bank NEFT — same business day</option>
+            <option value="points">Convert to HealthPoints (1.5× bonus)</option>
+          </select>
+        </div>
+        <button class="btn btn-s btn-w" onclick="doRefund()">Process refund instantly</button>
+      </div>
+    </div>
+
+    <!-- Centre: transactions + stats -->
+    <div>
+      <div class="card" style="margin-bottom:13px">
+        <div class="stitle">Live transaction history <span id="txn_count" style="font-size:10px;font-weight:400;color:var(--ink3);text-transform:none;letter-spacing:0">(5 transactions)</span></div>
+        <div class="tbl-wrap">
+          <table class="tbl" id="TXN_table">
+            <tr><th>Description</th><th>Amount</th><th>Points</th><th>Time</th></tr>
+          </table>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="metric"><div class="ml">Total loaded</div><div class="mv" id="ST_loaded">₹1,00,000</div></div>
+        <div class="metric"><div class="ml">Total spent</div><div class="mv" id="ST_spent">₹14,000</div></div>
+        <div class="metric"><div class="ml">Total refunded</div><div class="mv" id="ST_refunded">₹2,500</div></div>
+        <div class="metric"><div class="ml">Points earned</div><div class="mv" id="ST_pts">1,240</div></div>
+      </div>
+    </div>
+
+    <!-- Right: WhatsApp phone -->
+    <div>
+      <div style="font-size:10px;color:var(--ink3);text-align:center;margin-bottom:7px;font-weight:700;letter-spacing:.07em">WHATSAPP — LIVE UPDATES</div>
+      <div class="phone">
+        <div class="ph-bar"><span>9:41 AM</span><span>4G ●●●</span></div>
+        <div class="ph-wa-hdr">
+          <div style="width:30px;height:30px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff">SP</div>
+          <div><div style="color:#fff;font-size:12px;font-weight:600">SalusPay Wallet</div><div style="color:rgba(255,255,255,.6);font-size:10px">Apollo Hospitals · Official</div></div>
+        </div>
+        <div class="ph-body" id="WA_chat"></div>
+        <div class="ph-inp">
+          <input id="WA_inp" placeholder="Type message or reply..." onkeydown="if(event.key==='Enter')waReply()">
+          <button class="snd" onclick="waReply()">▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BILLING STAFF ═══ -->
+<div class="panel" id="pan-billing">
+  <div class="phdr"><div><h2>Billing Staff Panel</h2><p>All 6 payment methods — live wallet deduction, receipt generation, counter summary</p></div></div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <div class="stabs" id="pmt">
+        <div class="stab on" onclick="swTab(this,'pmt');showOnly('bp-qr','bp-uhid','bp-mob','bp-wa','bp-pos')">QR Scan</div>
+        <div class="stab" onclick="swTab(this,'pmt');showOnly('bp-uhid','bp-qr','bp-mob','bp-wa','bp-pos')">UHID</div>
+        <div class="stab" onclick="swTab(this,'pmt');showOnly('bp-mob','bp-qr','bp-uhid','bp-wa','bp-pos')">Mobile No.</div>
+        <div class="stab" onclick="swTab(this,'pmt');showOnly('bp-wa','bp-qr','bp-uhid','bp-mob','bp-pos')">WhatsApp</div>
+        <div class="stab" onclick="swTab(this,'pmt');showOnly('bp-pos','bp-qr','bp-uhid','bp-mob','bp-wa')">POS</div>
+      </div>
+
+      <!-- QR -->
+      <div class="card" id="bp-qr">
+        <h3>QR code payment</h3>
+        <div class="g2" style="margin-top:12px">
+          <div>
+            <div class="frow"><label>Patient UHID</label><input value="APC-00421"></div>
+            <div class="frow"><label>Department</label><select id="QR_dept"><option>OPD / Consultation</option><option>Pharmacy</option><option>Laboratory</option><option>Radiology</option><option>Surgery</option><option>Cafeteria</option></select></div>
+            <div class="frow"><label>Bill amount (₹)</label><input type="number" id="QR_amt" value="1500" min="1" oninput="updLabel('QR_amt','QR_lbl')"></div>
+            <div class="g2"><button class="btn btn-g btn-sm" onclick="genQR('static')">Static QR</button><button class="btn btn-o btn-sm" onclick="genQR('dynamic')">Dynamic QR</button></div>
+          </div>
+          <div id="QR_box" style="background:var(--sur2);border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:8px">Generate QR →</div>
+            <div style="width:84px;height:84px;background:#fff;border:2px dashed var(--brd2);border-radius:8px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink3)">QR here</div>
+          </div>
+        </div>
+        <button class="btn btn-s btn-w" style="margin-top:12px" onclick="billingPay('QR')">Confirm payment ₹<span id="QR_lbl">1,500</span></button>
+      </div>
+
+      <!-- UHID -->
+      <div class="card" id="bp-uhid" style="display:none">
+        <h3>Pay by UHID</h3>
+        <div style="margin-top:12px">
+          <div class="frow"><label>UHID</label><input value="APC-00421"></div>
+          <button class="btn btn-g btn-sm" style="margin-bottom:12px" onclick="showPatient('UHID_res')">Lookup patient</button>
+          <div id="UHID_res" class="card card-t" style="display:none;margin-bottom:12px">
+            <div style="font-weight:600">Priya Ramesh</div>
+            <div style="font-size:12px;color:var(--ink3)">DOB: 12 Mar 1985 · CareCircle: <span id="UR_tier">Gold</span></div>
+            <div style="font-size:20px;font-weight:700;color:var(--td);margin-top:6px">₹<span id="UR_bal">83,500</span></div>
+          </div>
+          <div class="frow"><label>Department</label><select id="UH_dept"><option>OPD / Consultation</option><option>Pharmacy</option><option>Laboratory</option><option>Radiology</option></select></div>
+          <div class="frow"><label>Bill amount (₹)</label><input type="number" id="UH_amt" value="2500" min="1"></div>
+          <button class="btn btn-s btn-w" onclick="billingPay('UHID')">Deduct from wallet</button>
+        </div>
+      </div>
+
+      <!-- Mobile -->
+      <div class="card" id="bp-mob" style="display:none">
+        <h3>Pay by mobile number</h3>
+        <div style="margin-top:12px">
+          <div class="frow"><label>Mobile number</label><input value="98765 43210"></div>
+          <button class="btn btn-g btn-sm" style="margin-bottom:12px" onclick="showPatient('MOB_res')">Lookup + send OTP</button>
+          <div id="MOB_res" class="card card-t" style="display:none;margin-bottom:12px">
+            <div style="font-weight:600">Priya Ramesh — OTP verified ✓</div>
+            <div style="font-size:20px;font-weight:700;color:var(--td);margin-top:4px">₹<span id="MR_bal">83,500</span></div>
+          </div>
+          <div class="frow"><label>Department</label><select id="MB_dept"><option>OPD / Consultation</option><option>Pharmacy</option><option>Laboratory</option></select></div>
+          <div class="frow"><label>Bill amount (₹)</label><input type="number" id="MB_amt" value="3200" min="1"></div>
+          <button class="btn btn-s btn-w" onclick="billingPay('Mobile')">Deduct from wallet</button>
+        </div>
+      </div>
+
+      <!-- WhatsApp -->
+      <div class="card" id="bp-wa" style="display:none">
+        <h3>WhatsApp payment link</h3>
+        <div style="margin-top:12px">
+          <div class="frow"><label>Patient mobile</label><input value="98765 43210"></div>
+          <div class="frow"><label>Department</label><select id="WP_dept"><option>OPD / Consultation</option><option>Pharmacy</option><option>Laboratory</option></select></div>
+          <div class="frow"><label>Bill amount (₹)</label><input type="number" id="WP_amt" value="1800" min="1" oninput="updLabel('WP_amt','WP_lbl')"></div>
+          <button class="btn btn-s btn-w" onclick="billingPay('WhatsApp')">Send payment link</button>
+          <div class="card card-t" style="margin-top:10px;font-size:12px">Patient gets: "Tap to pay ₹<span id="WP_lbl">1,800</span> for OPD at Apollo → [Pay Now]"</div>
+        </div>
+      </div>
+
+      <!-- POS -->
+      <div class="card" id="bp-pos" style="display:none">
+        <h3>POS terminal</h3>
+        <div style="margin-top:12px">
+          <div class="frow"><label>Bill amount (₹)</label><input type="number" id="PS_amt" value="5000" min="1"></div>
+          <div class="frow"><label>Department</label><select id="PS_dept"><option>OPD / Consultation</option><option>Pharmacy</option><option>Surgery</option></select></div>
+          <div class="card card-a" style="font-size:12px;margin-bottom:10px">Patient taps SalusPay card on POS → amount deducted → receipt printed</div>
+          <button class="btn btn-s btn-w" onclick="billingPay('POS')">Confirm POS payment</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: receipt + counter summary -->
+    <div>
+      <div class="card" id="RCPT" style="display:none;border:2px solid var(--g);margin-bottom:13px">
+        <div style="text-align:center;padding:10px 0">
+          <div style="width:40px;height:40px;background:var(--gl);border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:20px">✓</div>
+          <div style="font-size:15px;font-weight:700;color:var(--g)" id="RC_title">Payment Successful</div>
+          <div style="font-size:12px;color:var(--ink3);margin-top:2px" id="RC_sub">—</div>
+        </div>
+        <hr>
+        <table class="tbl" style="font-size:12px">
+          <tr><td style="color:var(--ink3)">Patient</td><td style="text-align:right;font-weight:500">Priya Ramesh</td></tr>
+          <tr><td style="color:var(--ink3)">Dept</td><td style="text-align:right" id="RC_dept">—</td></tr>
+          <tr><td style="color:var(--ink3)">Amount paid</td><td style="text-align:right;font-weight:700;color:var(--td)" id="RC_amt">—</td></tr>
+          <tr><td style="color:var(--ink3)">New balance</td><td style="text-align:right;font-weight:700;color:var(--g)" id="RC_bal">—</td></tr>
+          <tr><td style="color:var(--ink3)">Points earned</td><td style="text-align:right;color:var(--a);font-weight:600" id="RC_pts">—</td></tr>
+          <tr><td style="color:var(--ink3)">Transaction ID</td><td style="text-align:right;font-size:11px;font-family:monospace" id="RC_id">—</td></tr>
+        </table>
+        <div class="g2" style="margin-top:10px">
+          <button class="btn btn-g btn-sm btn-w">🖨 Print</button>
+          <button class="btn btn-o btn-sm btn-w">📱 WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stitle">Counter summary — today</div>
+        <div class="g2" style="margin-bottom:12px">
+          <div class="metric"><div class="ml">Transactions</div><div class="mv" id="CTR_n">0</div></div>
+          <div class="metric"><div class="ml">Total collected</div><div class="mv" id="CTR_total">₹0</div></div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl" id="CTR_table">
+            <tr><th>Dept</th><th>Amount</th><th>Method</th><th>Time</th></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FINANCE DASHBOARD ═══ -->
+<div class="panel" id="pan-finance">
+  <div class="phdr">
+    <div><h2>Finance Dashboard</h2><p>Real-time revenue, leakage, reconciliation across all branches</p></div>
+    <div style="display:flex;gap:8px">
+      <select style="font-size:12px;padding:6px 10px;border:1px solid var(--brd);border-radius:8px"><option>All Branches</option><option>Apollo Main Campus</option><option>Velachery</option><option>Tambaram</option></select>
+      <select style="font-size:12px;padding:6px 10px;border:1px solid var(--brd);border-radius:8px"><option>Today</option><option>This Week</option><option>This Month</option></select>
+    </div>
+  </div>
+
+  <div class="g4" style="margin-bottom:14px">
+    <div class="metric"><div class="ml">Today's revenue</div><div class="mv" id="FIN_rev">₹18.4L</div><div class="ms up">↑ 12% vs yesterday</div></div>
+    <div class="metric"><div class="ml">Active wallet balances</div><div class="mv" id="FIN_wbal">₹4.2Cr</div><div class="ms">2,840 patients</div></div>
+    <div class="metric"><div class="ml">Leakage recovered</div><div class="mv" id="FIN_leak">₹2.8L</div><div class="ms up">8 alerts resolved</div></div>
+    <div class="metric"><div class="ml">Pending refunds</div><div class="mv" id="FIN_pend">3</div><div class="ms">Action required</div></div>
+  </div>
+
+  <div class="g2" style="align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:13px">
+        <div class="stitle">Revenue by department — today</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <tr><th>Department</th><th>Txns</th><th>Revenue</th><th>vs Target</th></tr>
+            <tr><td>OPD / Consultation</td><td>142</td><td>₹2.8L</td><td><span class="badge bg-g">102%</span></td></tr>
+            <tr><td>Pharmacy</td><td>380</td><td>₹4.2L</td><td><span class="badge bg-g">108%</span></td></tr>
+            <tr><td>Laboratory</td><td>96</td><td>₹1.9L</td><td><span class="badge bg-a">94%</span></td></tr>
+            <tr><td>Radiology</td><td>28</td><td>₹3.1L</td><td><span class="badge bg-g">112%</span></td></tr>
+            <tr><td>Surgery</td><td>6</td><td>₹5.4L</td><td><span class="badge bg-g">98%</span></td></tr>
+            <tr><td>Cafeteria</td><td>210</td><td>₹0.8L</td><td><span class="badge bg-r">88%</span></td></tr>
+            <tr><td><strong>Total</strong></td><td><strong id="FIN_total_txns">862</strong></td><td><strong>₹18.4L</strong></td><td><span class="badge bg-g">103%</span></td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stitle">Auto-reconciliation status</div>
+        <div class="card card-g" style="margin-bottom:10px">
+          <h3 style="color:var(--g)">✓ Fully reconciled — zero discrepancies</h3>
+          <p>SalusPay ledger matches bank sub-account exactly · Last run: 7:00 AM today</p>
+        </div>
+        <div class="g2">
+          <div class="metric"><div class="ml">Total deposits today</div><div class="mv" id="REC_dep">₹28L</div></div>
+          <div class="metric"><div class="ml">Total payments</div><div class="mv" id="REC_pay">₹18.4L</div></div>
+          <div class="metric"><div class="ml">Refunds processed</div><div class="mv" id="REC_ref">₹4.2L</div></div>
+          <div class="metric"><div class="ml">Outstanding balances</div><div class="mv">₹4.2Cr</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:13px">
+        <div class="stitle">Pending refunds — approve now</div>
+        <div class="tbl-wrap">
+          <table class="tbl" id="PREF_table">
+            <tr><th>Patient</th><th>Amount</th><th>Method</th><th>Waiting</th><th></th></tr>
+            <tr id="PR_1"><td>Ramesh K. <span class="badge bg-gray" style="font-size:9px">APC-00312</span></td><td>₹12,000</td><td>UPI</td><td><span class="badge bg-a">1h 20m</span></td><td><button class="btn btn-s btn-xs" onclick="approveRef('PR_1','Ramesh K.','12000','UPI')">Approve</button></td></tr>
+            <tr id="PR_2"><td>Sunita P. <span class="badge bg-gray" style="font-size:9px">APC-00589</span></td><td>₹8,500</td><td>Wallet</td><td><span class="badge bg-g">22m</span></td><td><button class="btn btn-s btn-xs" onclick="approveRef('PR_2','Sunita P.','8500','Wallet')">Approve</button></td></tr>
+            <tr id="PR_3"><td>Arun M. <span class="badge bg-gray" style="font-size:9px">APC-00741</span></td><td>₹62,000</td><td>NEFT</td><td><span class="badge bg-a">45m</span></td><td><button class="btn btn-s btn-xs" onclick="approveRef('PR_3','Arun M.','62000','NEFT')">Dual approve</button></td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stitle">Live audit log</div>
+        <div class="tbl-wrap">
+          <table class="tbl" id="AUDIT_table">
+            <tr><th>Time</th><th>Action</th><th>Staff</th><th>Amount</th></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LEAKAGE DETECTION ═══ -->
+<div class="panel" id="pan-leakage">
+  <div class="phdr">
+    <div><h2>Leakage Detection Engine</h2><p>All 8 types detected in real time — resolve alerts to update recovered amount</p></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="badge bg-r" id="LK_active_badge">8 active</span>
+      <span class="badge bg-g" id="LK_rec_badge">₹22.8L recovered</span>
+    </div>
+  </div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <div class="card"><div class="stitle">Live anomaly alerts</div><div id="LK_alerts"></div></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:13px">
+        <div class="stitle">Monthly recovery — April 2026</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <tr><th>Leakage type</th><th>Incidents</th><th>Recovered</th></tr>
+            <tr><td>Missed billing</td><td id="L1c">12</td><td style="color:var(--g);font-weight:600" id="L1r">₹4.8L</td></tr>
+            <tr><td>Underbilling</td><td id="L2c">28</td><td style="color:var(--g);font-weight:600" id="L2r">₹6.2L</td></tr>
+            <tr><td>Pharmacy mismatch</td><td id="L3c">9</td><td style="color:var(--g);font-weight:600" id="L3r">₹2.1L</td></tr>
+            <tr><td>Co-pay not collected</td><td id="L4c">14</td><td style="color:var(--g);font-weight:600" id="L4r">₹3.4L</td></tr>
+            <tr><td>Duplicate charges</td><td id="L5c">6</td><td style="color:var(--g);font-weight:600" id="L5r">₹0.9L</td></tr>
+            <tr><td>Refund anomalies</td><td id="L6c">3</td><td style="color:var(--g);font-weight:600" id="L6r">₹1.8L</td></tr>
+            <tr><td>Waiver abuse</td><td id="L7c">5</td><td style="color:var(--g);font-weight:600" id="L7r">₹1.2L</td></tr>
+            <tr><td>Pre-auth mismatch</td><td id="L8c">4</td><td style="color:var(--g);font-weight:600" id="L8r">₹2.4L</td></tr>
+            <tr><td><strong>Total</strong></td><td><strong id="LKTc">81</strong></td><td style="color:var(--g);font-weight:700;font-size:15px" id="LKTr">₹22.8L</td></tr>
+          </table>
+        </div>
+        <div class="card card-g" style="margin-top:10px">
+          <h3>₹22.8L recovered this month</h3>
+          <p>SaaS fee: ₹75,000 · ROI this month: 30×</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stitle">Dept billing completeness</div>
+        <div id="DEPT_bars"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KIOSK ═══ -->
+<div class="panel" id="pan-kiosk">
+  <div class="phdr"><div><h2>Hospital Kiosk</h2><p>Self-service terminal — fully interactive, live wallet deduction</p></div></div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <div class="kframe">
+        <div style="text-align:center;margin-bottom:10px"><span style="color:rgba(255,255,255,.35);font-size:10px;letter-spacing:.1em">SALUSPAY KIOSK · APOLLO HOSPITALS</span></div>
+        <div class="kscr" id="KIOSK_screen"></div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px">
+          <div style="width:7px;height:7px;border-radius:50%;background:#4ECDC4"></div>
+          <span style="color:rgba(255,255,255,.35);font-size:10px">Online · 24/7 self-service</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card card-t" style="margin-bottom:13px">
+        <h3>Kiosk capabilities — Phase 1</h3>
+        <div style="font-size:12px;color:var(--ink3);line-height:2;margin-top:6px">
+          ✓ Pay bills (UHID / mobile)<br>✓ Load wallet (UPI / card)<br>✓ Check balance & history<br>✓ Print receipts & 80D report<br>✓ Request instant refund<br>✓ HealthPoints & CareCircle info<br>✓ Upgrade membership<br>✓ 8-language interface<br>✓ Offline queue mode
+        </div>
+      </div>
+      <div class="g2">
+        <div class="metric"><div class="ml">Kiosk transactions</div><div class="mv" id="K_txns">0</div></div>
+        <div class="metric"><div class="ml">Receipts printed</div><div class="mv" id="K_rcts">0</div></div>
+        <div class="metric"><div class="ml">Refunds initiated</div><div class="mv" id="K_refs">0</div></div>
+        <div class="metric"><div class="ml">Avg session time</div><div class="mv">1m 42s</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LOYALTY ═══ -->
+<div class="panel" id="pan-loyalty">
+  <div class="phdr"><div><h2>Loyalty & CareCircle</h2><p>HealthPoints earning, redemption and membership management — all live</p></div></div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:13px">
+        <div class="stitle">HealthPoints balance</div>
+        <div style="background:linear-gradient(135deg,#085F5F,#0B9B8A);border-radius:12px;padding:18px;color:#fff;margin-bottom:14px">
+          <div style="font-size:10px;opacity:.55;letter-spacing:.07em">PRIYA RAMESH · <span id="LY_tier_hdr">GOLD</span> CARECIRCLE</div>
+          <div id="LY_pts_big" style="font-size:36px;font-weight:700;margin:6px 0;font-feature-settings:'tnum'">1,240</div>
+          <div style="font-size:12px;opacity:.65">points — worth ₹<span id="LY_pts_val">248</span></div>
+          <div style="margin-top:14px">
+            <div style="font-size:10px;opacity:.55;margin-bottom:4px">Progress to Platinum (2,000 pts)</div>
+            <div class="prog" style="background:rgba(255,255,255,.2)"><div id="LY_prog" class="prog-fill" style="background:#4ECDC4;width:62%"></div></div>
+            <div style="font-size:10px;opacity:.55;margin-top:4px"><span id="LY_remain">760</span> pts remaining</div>
+          </div>
+        </div>
+
+        <div class="stitle">Redeem HealthPoints</div>
+        <div class="g2">
+          <div class="frow"><label>Bill amount (₹)</label><input type="number" id="RD_bill" value="5000" min="100" oninput="calcRedeem()"></div>
+          <div class="frow"><label>Points to redeem</label><input type="number" id="RD_pts" value="200" min="1" oninput="calcRedeem()"></div>
+        </div>
+        <div class="card card-t" id="RD_preview" style="margin-bottom:12px;font-size:12px">Using 200 pts (₹40) — bill drops to ₹4,960</div>
+        <button class="btn btn-p btn-w" onclick="doRedeem()">Apply redemption</button>
+      </div>
+
+      <div class="card">
+        <div class="stitle">Earning history</div>
+        <div class="tbl-wrap">
+          <table class="tbl" id="LY_history">
+            <tr><th>Dept</th><th>Txn amount</th><th>Points earned</th></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:13px">
+        <div class="stitle">CareCircle tiers</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="border:1px solid #aaa;border-top:4px solid #888;border-radius:10px;padding:12px">
+            <div style="font-weight:700;color:#555;font-size:13px">Silver</div>
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:6px">₹299–₹499/yr</div>
+            <div style="font-size:12px;color:var(--ink3);line-height:1.9">Priority appts<br>Queue skip<br>5% discounts</div>
+          </div>
+          <div id="GOLD_card" style="border:2px solid #B8860B;border-top:4px solid #B8860B;border-radius:10px;padding:12px;background:var(--al)">
+            <div style="font-weight:700;color:var(--a);font-size:13px">Gold <span style="font-size:10px;background:var(--a);color:#fff;padding:2px 6px;border-radius:10px;margin-left:4px" id="CC_current_lbl">CURRENT</span></div>
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:6px">₹999–₹1,499/yr</div>
+            <div style="font-size:12px;color:var(--ink3);line-height:1.9">All Silver +<br>10% discounts<br>Preventive pkg<br>2 teleconsults/yr<br>2× HealthPoints</div>
+          </div>
+          <div id="PLAT_card" style="border:1px solid #6A5ACD;border-top:4px solid #6A5ACD;border-radius:10px;padding:12px">
+            <div style="font-weight:700;color:#4A148C;font-size:13px">Platinum</div>
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:6px">₹2,499–₹3,999/yr</div>
+            <div style="font-size:12px;color:var(--ink3);line-height:1.9">All Gold +<br>15–20% discounts<br>Unlimited teleconsult<br>2 ambulances/yr<br>Dedicated RM</div>
+          </div>
+          <div style="border:1px solid var(--t);border-top:4px solid var(--t);border-radius:10px;padding:12px">
+            <div style="font-weight:700;color:var(--td);font-size:13px">Family CareCircle</div>
+            <div style="font-size:11px;color:var(--ink3);margin-bottom:6px">₹1,999–₹2,999/yr</div>
+            <div style="font-size:12px;color:var(--ink3);line-height:1.9">6 members<br>Shared wallet<br>10% all members<br>Family health pkg</div>
+          </div>
+        </div>
+        <button class="btn btn-p btn-w" style="margin-top:12px" onclick="doUpgrade()">Upgrade Priya to Platinum (₹2,999)</button>
+      </div>
+
+      <div class="card">
+        <div class="stitle">Hospital CareCircle analytics</div>
+        <div class="g2">
+          <div class="metric"><div class="ml">Total members</div><div class="mv" id="CC_members">842</div></div>
+          <div class="metric"><div class="ml">Membership revenue MTD</div><div class="mv" id="CC_rev">₹6.2L</div></div>
+          <div class="metric"><div class="ml">Hospital share (80%)</div><div class="mv" id="CC_hosp">₹4.96L</div></div>
+          <div class="metric"><div class="ml">SalusPay share (20%)</div><div class="mv" id="CC_sp">₹1.24L</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DISCHARGE ═══ -->
+<div class="panel" id="pan-discharge">
+  <div class="phdr"><div><h2>Smart Discharge Settlement</h2><p>Auto-calculated · one-tap WhatsApp approval · instant refund at discharge</p></div></div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <div class="card">
+        <div class="stitle">Discharge billing — APC-00421</div>
+        <div class="card card-t" style="margin-bottom:13px">
+          <h3>Priya Ramesh · Room 402 · 3 nights</h3>
+          <p>Admitted: 4 April · Discharge: 7 April · Cardiology</p>
+        </div>
+        <div class="tbl-wrap" style="margin-bottom:12px">
+          <table class="tbl">
+            <tr><th>Item</th><th>Amount</th></tr>
+            <tr><td>Room charges (3 nights)</td><td>₹15,000</td></tr>
+            <tr><td>Cardiology consultation × 4</td><td>₹6,000</td></tr>
+            <tr><td>Investigations & lab</td><td>₹8,400</td></tr>
+            <tr><td>Medications</td><td>₹4,200</td></tr>
+            <tr><td>Procedure charges</td><td>₹22,000</td></tr>
+            <tr><td>Nursing charges</td><td>₹3,600</td></tr>
+            <tr><td>Cafeteria</td><td>₹800</td></tr>
+            <tr><td><strong>Total bill</strong></td><td><strong>₹60,000</strong></td></tr>
+          </table>
+        </div>
+        <div class="tbl-wrap" style="margin-bottom:13px">
+          <table class="tbl">
+            <tr><td>Advance deposit (wallet balance)</td><td style="text-align:right">₹<span id="DC_advance">83,500</span></td></tr>
+            <tr><td>Total bill</td><td style="text-align:right">₹60,000</td></tr>
+            <tr style="background:var(--gl)"><td style="color:var(--g);font-weight:600">Refundable balance</td><td style="text-align:right;font-weight:700;font-size:16px;color:var(--g)">₹<span id="DC_refund">23,500</span></td></tr>
+          </table>
+        </div>
+        <div class="stitle">Clearance checklist</div>
+        <div class="g2" style="margin-bottom:13px">
+          <div class="card card-g" style="font-size:12px;font-weight:500">✓ Pharmacy cleared</div>
+          <div class="card card-g" style="font-size:12px;font-weight:500">✓ Lab cleared</div>
+          <div class="card card-g" style="font-size:12px;font-weight:500">✓ Nursing cleared</div>
+          <div class="card card-g" style="font-size:12px;font-weight:500">✓ Billing confirmed</div>
+        </div>
+        <button class="btn btn-p btn-w" onclick="sendDischarge()">Send discharge settlement to WhatsApp</button>
+        <div class="g2" style="margin-top:12px">
+          <div class="metric"><div class="ml">Avg discharge time</div><div class="mv">38 min</div><div class="ms up">↓ 52 min vs before SalusPay</div></div>
+          <div class="metric"><div class="ml">Discharges today</div><div class="mv" id="DC_count">0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:10px;color:var(--ink3);text-align:center;margin-bottom:7px;font-weight:700;letter-spacing:.07em">PATIENT RECEIVES ON WHATSAPP</div>
+      <div class="phone">
+        <div class="ph-bar"><span>11:42 AM</span><span>4G ●●●</span></div>
+        <div class="ph-wa-hdr">
+          <div style="width:30px;height:30px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff">SP</div>
+          <div><div style="color:#fff;font-size:12px;font-weight:600">SalusPay Wallet</div><div style="color:rgba(255,255,255,.6);font-size:10px">Apollo Hospitals</div></div>
+        </div>
+        <div class="ph-body" id="DC_wa_chat"></div>
+        <div class="ph-inp">
+          <input id="DC_wa_inp" placeholder="Reply 1, 2, 3 or 4..." onkeydown="if(event.key==='Enter')discReply()">
+          <button class="snd" onclick="discReply()">▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN ═══ -->
+<div class="panel" id="pan-admin">
+  <div class="phdr"><div><h2>Admin Panel</h2><p>Hospital setup, HMS integration, RBAC, compliance</p></div></div>
+  <div class="sblayout">
+    <div class="sb">
+      <div class="sb-sec">Setup</div>
+      <div class="sb-item on" onclick="adminNav(this,'AD_hospital')">Hospital chain</div>
+      <div class="sb-item" onclick="adminNav(this,'AD_hms')">HMS integration</div>
+      <div class="sb-item" onclick="adminNav(this,'AD_staff')">Staff & RBAC</div>
+      <div class="sb-sec">Config</div>
+      <div class="sb-item" onclick="adminNav(this,'AD_wallet')">Wallet settings</div>
+      <div class="sb-item" onclick="adminNav(this,'AD_comms')">Communication</div>
+      <div class="sb-sec">Compliance</div>
+      <div class="sb-item" onclick="adminNav(this,'AD_kyc')">KYC</div>
+      <div class="sb-item" onclick="adminNav(this,'AD_security')">Security & audit</div>
+    </div>
+    <div id="ADMIN_main">
+
+      <div id="AD_hospital" class="card">
+        <div class="stitle">Hospital chain — Apollo Hospitals</div>
+        <div class="g2">
+          <div class="frow"><label>Hospital chain name</label><input value="Apollo Hospitals"></div>
+          <div class="frow"><label>Legal entity</label><input value="Apollo Hospitals Ltd."></div>
+          <div class="frow"><label>CFO / Primary contact</label><input value="Dr. Suresh Menon"></div>
+          <div class="frow"><label>SalusPay plan</label><select><option>Enterprise — Multi-branch</option><option>Standard — Single hospital</option></select></div>
+        </div>
+        <hr>
+        <div class="stitle">Connected branches</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <tr><th>Branch</th><th>City</th><th>UHID prefix</th><th>Status</th><th></th></tr>
+            <tr><td>Apollo Main Campus</td><td>Chennai</td><td>APC</td><td><span class="badge bg-g">Live</span></td><td><button class="btn btn-g btn-xs">Configure</button></td></tr>
+            <tr><td>Apollo Velachery</td><td>Chennai</td><td>APV</td><td><span class="badge bg-g">Live</span></td><td><button class="btn btn-g btn-xs">Configure</button></td></tr>
+            <tr><td>Apollo Tambaram</td><td>Chennai</td><td>APT</td><td><span class="badge bg-g">Live</span></td><td><button class="btn btn-g btn-xs">Configure</button></td></tr>
+            <tr id="NAND_row"><td>Apollo Nandanam</td><td>Chennai</td><td>APN</td><td><span class="badge bg-a" id="NAND_status">Setup</span></td><td><button class="btn btn-p btn-xs" id="NAND_btn" onclick="activateBranch()">Activate</button></td></tr>
+          </table>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-p" onclick="toast('Branch setup wizard opened','info')">+ Add branch</button>
+          <button class="btn btn-o" onclick="toast('Settings saved ✓','ok')">Save changes</button>
+        </div>
+      </div>
+
+      <div id="AD_hms" class="card" style="display:none">
+        <div class="stitle">HMS integration status</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <tr><th>HMS system</th><th>Tier</th><th>Status</th><th>Sync</th></tr>
+            <tr><td>Practo / Insta HMS</td><td><span class="badge bg-g">Tier 1 — API</span></td><td><span class="badge bg-g">Connected</span></td><td>Real-time</td></tr>
+            <tr><td>Lab Information System</td><td><span class="badge bg-t">Tier 1 — API</span></td><td><span class="badge bg-g">Connected</span></td><td>Real-time</td></tr>
+            <tr><td>Pharmacy System</td><td><span class="badge bg-a">Tier 3 — CSV</span></td><td><span class="badge bg-a">Partial</span></td><td>Daily batch</td></tr>
+          </table>
+        </div>
+        <button class="btn btn-o" style="margin-top:10px" onclick="toast('Sandbox test initiated','info')">Test integration (sandbox)</button>
+      </div>
+
+      <div id="AD_staff" class="card" style="display:none">
+        <div class="stitle">RBAC permissions matrix</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <tr><th>Role</th><th>Process payments</th><th>Approve refunds</th><th>View dashboard</th><th>Settings</th></tr>
+            <tr><td><strong>Billing Staff</strong></td><td><span class="badge bg-g">Yes</span></td><td><span class="badge bg-r">No</span></td><td>Counter only</td><td><span class="badge bg-r">No</span></td></tr>
+            <tr><td><strong>Finance Manager</strong></td><td><span class="badge bg-r">No</span></td><td>Up to ₹50K</td><td>Full dept view</td><td>Reports only</td></tr>
+            <tr><td><strong>CFO</strong></td><td><span class="badge bg-r">No</span></td><td>Unlimited</td><td>All branches</td><td>Full</td></tr>
+            <tr><td><strong>Branch Manager</strong></td><td><span class="badge bg-r">No</span></td><td>Up to ₹10K</td><td>Own branch</td><td>Branch only</td></tr>
+          </table>
+        </div>
+        <button class="btn btn-p" style="margin-top:10px" onclick="toast('Add staff member form opened','info')">+ Add staff member</button>
+      </div>
+
+      <div id="AD_wallet" class="card" style="display:none">
+        <div class="stitle">Wallet configuration</div>
+        <div class="g2">
+          <div class="frow"><label>Max balance per patient (₹)</label><input type="number" value="500000"></div>
+          <div class="frow"><label>HealthPoints rate (%)</label><input type="number" value="3"></div>
+          <div class="frow"><label>Max redemption per bill (%)</label><input type="number" value="20"></div>
+          <div class="frow"><label>Points expiry (months)</label><input type="number" value="24"></div>
+          <div class="frow"><label>Dual-approval threshold (₹)</label><input type="number" value="50000"></div>
+          <div class="frow"><label>OTP required above (₹)</label><input type="number" value="500"></div>
+        </div>
+        <div class="stitle">CareCircle pricing</div>
+        <div class="g2">
+          <div class="frow"><label>Silver fee (₹/yr)</label><input type="number" value="399"></div>
+          <div class="frow"><label>Gold fee (₹/yr)</label><input type="number" value="1199"></div>
+          <div class="frow"><label>Platinum fee (₹/yr)</label><input type="number" value="2999"></div>
+          <div class="frow"><label>Family fee (₹/yr)</label><input type="number" value="2499"></div>
+        </div>
+        <button class="btn btn-p" onclick="toast('Configuration saved ✓','ok')">Save configuration</button>
+      </div>
+
+      <div id="AD_comms" class="card" style="display:none">
+        <div class="stitle">Communication channels</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <tr><th>Channel</th><th>Provider</th><th>Status</th><th>Templates</th></tr>
+            <tr><td>WhatsApp Business API</td><td>Gupshup</td><td><span class="badge bg-g">Active</span></td><td>12 / 12</td></tr>
+            <tr><td>SMS (TRAI DLT)</td><td>MSG91</td><td><span class="badge bg-g">Active</span></td><td>8 / 8</td></tr>
+            <tr><td>IVR / Voice</td><td>Exotel</td><td><span class="badge bg-g">Active</span></td><td>6 languages</td></tr>
+            <tr><td>Email</td><td>AWS SES</td><td><span class="badge bg-g">Active</span></td><td>5 / 5</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div id="AD_kyc" class="card" style="display:none">
+        <div class="stitle">KYC tiers — Phase 1</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <tr><th>Level</th><th>Verification</th><th>Wallet limit</th></tr>
+            <tr><td>Minimum KYC</td><td>Mobile OTP only</td><td>₹10,000</td></tr>
+            <tr><td>Basic KYC</td><td>OTP + name + DOB</td><td>₹1,00,000</td></tr>
+            <tr><td>Hospital-assisted</td><td>Govt ID at counter</td><td>Unlimited</td></tr>
+            <tr><td>ABHA-based</td><td>ABHA health ID</td><td>Unlimited</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div id="AD_security" class="card" style="display:none">
+        <div class="stitle">Security & compliance</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <tr><th>Control</th><th>Status</th><th>Last checked</th></tr>
+            <tr><td>PCI DSS (via Razorpay)</td><td><span class="badge bg-g">Compliant</span></td><td>Today</td></tr>
+            <tr><td>DPDP Act consent flows</td><td><span class="badge bg-g">Compliant</span></td><td>Today</td></tr>
+            <tr><td>MFA enforcement</td><td><span class="badge bg-g">All staff</span></td><td>Today</td></tr>
+            <tr><td>RBAC configuration</td><td><span class="badge bg-g">Active</span></td><td>Today</td></tr>
+            <tr><td>VAPT security audit</td><td><span class="badge bg-a">Due: Jun 2026</span></td><td>Jan 2026</td></tr>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// SINGLE SOURCE OF TRUTH — ALL STATE LIVES HERE
+// ═══════════════════════════════════════════════════════
+const S = {
+  balance: 83500,
+  points: 1240,
+  tier: 'Gold',
+  loaded: 100000,
+  spent: 14000,
+  refunded: 2500,
+  txns: [
+    {d:'Cardiology OPD', a:-1500, p:45, t:'9:33 AM', m:'QR'},
+    {d:'Pharmacy', a:-3200, p:96, t:'9:15 AM', m:'UHID'},
+    {d:'Lab — CBC Panel', a:-850, p:25, t:'8:50 AM', m:'Mobile'},
+    {d:'Radiology — MRI', a:-8500, p:255, t:'8:30 AM', m:'POS'},
+    {d:'Refund — balance', a:2500, p:0, t:'8:00 AM', m:'UPI Refund'},
+  ],
+  ctrTxns: [], ctrTotal: 0,
+  auditLog: [],
+  ptsHistory: [],
+  leakAlerts: [
+    {id:'lk1', lv:'h', title:'Missed billing — Radiology', desc:'Patient APC-00521: MRI Brain billed ₹0. Expected tariff: ₹12,000', time:'9:15 AM', amt:12000, done:false},
+    {id:'lk2', lv:'h', title:'Underbilling — Cardiology', desc:'Echo billed ₹1,500 vs tariff ₹3,200. Shortfall: ₹1,700', time:'8:48 AM', amt:1700, done:false},
+    {id:'lk3', lv:'m', title:'Pharmacy mismatch', desc:'Dispensed ₹4,800 of medicines, billed ₹3,200. Variance: ₹1,600', time:'8:30 AM', amt:1600, done:false},
+    {id:'lk4', lv:'m', title:'Co-pay not collected', desc:'Insurance patient APC-00445: co-pay ₹2,000 not collected', time:'7:55 AM', amt:2000, done:false},
+    {id:'lk5', lv:'l', title:'Duplicate charge — auto-fixed', desc:'CBC blood test billed twice. One entry removed automatically.', time:'7:40 AM', amt:850, done:true},
+    {id:'lk6', lv:'m', title:'Waiver abuse — flagged', desc:'Staff BILL-07 applied 40% discount; RBAC limit is 10%. Excess ₹3,000', time:'7:20 AM', amt:3000, done:false},
+    {id:'lk7', lv:'m', title:'Refund anomaly — blocked', desc:'Refund ₹8,000 routed to non-patient account. Auto-blocked.', time:'6:50 AM', amt:8000, done:false},
+    {id:'lk8', lv:'m', title:'Pre-auth vs bill mismatch', desc:'Bill ₹1.8L vs pre-auth ₹1.4L. Re-auth required. Excess: ₹40,000', time:'6:30 AM', amt:40000, done:false},
+  ],
+  lkRecovered: 22800000,
+  pendRefs: {PR_1:true, PR_2:true, PR_3:true},
+  finPend: 3,
+  kTxns:0, kRcts:0, kRefs:0,
+  dcCount:0, dcSent:false,
+  ccMembers:842,
+  waHistory: [],
+};
+
+// ═══ HELPERS ═══
+const fmt = n => Math.round(n).toLocaleString('en-IN');
+const fmtR = n => '₹'+fmt(n);
+const $ = id => document.getElementById(id);
+const now = () => new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+
+function toast(msg, type='info'){
+  const d=document.createElement('div');
+  d.className='toast t-'+(type==='ok'?'ok':type==='err'?'err':'info');
+  d.textContent=msg;
+  $('toasts').appendChild(d);
+  setTimeout(()=>d.remove(),3500);
+}
+
+function flash(id,dir){
+  const e=$(id); if(!e) return;
+  e.classList.remove('flash-up','flash-dn');
+  void e.offsetWidth;
+  e.classList.add(dir==='up'?'flash-up':'flash-dn');
+  setTimeout(()=>e.classList.remove('flash-up','flash-dn'),800);
+}
+
+function setText(id,val){ const e=$(id); if(e) e.textContent=val; }
+
+// ═══ MASTER SYNC — called after every state change ═══
+function syncAll(){
+  // Header
+  setText('H_bal', fmt(S.balance));
+  setText('H_pts', fmt(S.points));
+
+  // Wallet card
+  setText('W_bal', fmtR(S.balance));
+  setText('W_pts', fmt(S.points)+' pts');
+  setText('W_tier', S.tier);
+  setText('W_tier_badge', S.tier.toUpperCase());
+
+  // Stats
+  setText('ST_loaded', fmtR(S.loaded));
+  setText('ST_spent', fmtR(S.spent));
+  setText('ST_refunded', fmtR(S.refunded));
+  setText('ST_pts', fmt(S.points));
+
+  // Txn table
+  const tb = $('TXN_table');
+  if(tb){
+    const rows = S.txns.map(t => {
+      const pos = t.a > 0;
+      const aStr = pos ? `<span style="color:var(--g);font-weight:600">+${fmtR(t.a)}</span>` : `<span style="color:var(--r)">${fmtR(t.a)}</span>`;
+      const pStr = t.p>0 ? `<span style="color:var(--a);font-weight:600">+${t.p}</span>` : '—';
+      const badge = pos ? '<span class="badge bg-g" style="font-size:10px">Refunded</span>' : '<span class="badge bg-t" style="font-size:10px">Paid</span>';
+      return `<tr><td>${t.d}<br><span style="font-size:10px;color:var(--ink3)">${t.t} · ${t.m}</span></td><td>${aStr}</td><td>${pStr}</td><td>${badge}</td></tr>`;
+    }).join('');
+    tb.innerHTML = `<tr><th>Description</th><th>Amount</th><th>Points</th><th>Time</th></tr>${rows}`;
+    setText('txn_count', `(${S.txns.length} transactions)`);
+  }
+
+  // Billing inline balance updates
+  setText('UR_bal', fmt(S.balance));
+  setText('MR_bal', fmt(S.balance));
+  setText('UR_tier', S.tier);
+
+  // Counter
+  setText('CTR_n', S.ctrTxns.length);
+  setText('CTR_total', fmtR(S.ctrTotal));
+  const ct=$('CTR_table');
+  if(ct){
+    const rows = S.ctrTxns.slice().reverse().map(t=>`<tr><td>${t.d}</td><td>${fmtR(t.a)}</td><td><span class="badge bg-t" style="font-size:10px">${t.m}</span></td><td>${t.t}</td></tr>`).join('');
+    ct.innerHTML=`<tr><th>Dept</th><th>Amount</th><th>Method</th><th>Time</th></tr>${rows||'<tr><td colspan="4" style="color:var(--ink3);text-align:center;padding:16px">No transactions yet</td></tr>'}`;
+  }
+
+  // Audit log
+  const at=$('AUDIT_table');
+  if(at){
+    const rows = S.auditLog.slice().reverse().slice(0,10).map(a=>`<tr><td style="font-family:monospace;font-size:11px">${a.t}</td><td>${a.action}</td><td style="font-size:11px">${a.staff}</td><td>${a.amt}</td></tr>`).join('');
+    at.innerHTML=`<tr><th>Time</th><th>Action</th><th>Staff</th><th>Amount</th></tr>${rows||'<tr><td colspan="4" style="color:var(--ink3);text-align:center;padding:16px">No actions yet</td></tr>'}`;
+  }
+
+  // Finance
+  setText('FIN_pend', S.finPend);
+
+  // Loyalty points
+  setText('LY_pts_big', fmt(S.points));
+  setText('LY_pts_val', fmt(Math.round(S.points*0.2)));
+  setText('LY_remain', fmt(Math.max(0,2000-S.points)));
+  setText('LY_tier_hdr', S.tier.toUpperCase());
+  const prog=$('LY_prog'); if(prog) prog.style.width=Math.min(100,Math.round(S.points/2000*100))+'%';
+  calcRedeem();
+
+  // Points history
+  const ph=$('LY_history');
+  if(ph){
+    const rows = S.ptsHistory.map(p=>`<tr><td>${p.d}</td><td>${fmtR(p.a)}</td><td><span style="color:var(--a);font-weight:600">+${p.p}</span></td></tr>`).join('');
+    ph.innerHTML=`<tr><th>Dept</th><th>Txn amount</th><th>Points earned</th></tr>${rows||'<tr><td colspan="3" style="color:var(--ink3);text-align:center;padding:14px">No earning history yet — make a payment to start</td></tr>'}`;
+  }
+
+  // Discharge
+  const dcAdv=Math.max(0,S.balance-60000);
+  setText('DC_advance', fmt(S.balance));
+  setText('DC_refund', fmt(dcAdv));
+  setText('DC_count', S.dcCount);
+
+  // Kiosk stats
+  setText('K_txns', S.kTxns);
+  setText('K_rcts', S.kRcts);
+  setText('K_refs', S.kRefs);
+
+  // CareCircle
+  setText('CC_members', fmt(S.ccMembers));
+
+  // Leakage
+  renderLeakage();
+
+  // WA wallet chat
+  renderWA();
+}
+
+function addAudit(action, staff, amt){
+  S.auditLog.push({t:now(), action, staff, amt});
+}
+
+// ═══ LOAD WALLET ═══
+function doLoad(amtId, method){
+  const v = parseInt($(amtId)?.value||0);
+  if(!v||v<100){ toast('Enter a valid amount (min ₹100)','err'); return; }
+  if(method==='UPI'&&v>100000){ toast('UPI limit is ₹1,00,000. Use Net Banking for larger amounts.','err'); return; }
+  S.balance += v;
+  S.loaded += v;
+  S.txns.unshift({d:'Wallet loaded ('+method+')', a:v, p:0, t:now(), m:method});
+  addAudit('Wallet loaded — '+method, 'BILL-01', fmtR(v));
+  waAdd({type:'load', amt:v});
+  syncAll();
+  flash('W_bal','up');
+  toast(`${fmtR(v)} loaded via ${method} — balance updated instantly`,'ok');
+}
+
+// ═══ BILLING PAYMENT ═══
+function billingPay(method){
+  const amtMap={QR:'QR_amt',UHID:'UH_amt',Mobile:'MB_amt',WhatsApp:'WP_amt',POS:'PS_amt'};
+  const deptMap={QR:'QR_dept',UHID:'UH_dept',Mobile:'MB_dept',WhatsApp:'WP_dept',POS:'PS_dept'};
+  const amt = parseInt($(amtMap[method])?.value||0);
+  const dept = $(deptMap[method])?.value||'OPD';
+  if(!amt||amt<1){ toast('Enter a valid bill amount','err'); return; }
+  if(amt>S.balance){ toast(`Insufficient balance! Wallet balance: ${fmtR(S.balance)}`,'err'); return; }
+  const ptsRate = S.tier==='Platinum'?0.06:S.tier==='Gold'?0.06:0.03;
+  const pts = Math.round(amt*ptsRate);
+  const txnId = 'SP'+Math.floor(Math.random()*9000000+1000000);
+  S.balance -= amt; S.spent += amt; S.points += pts;
+  S.txns.unshift({d:dept, a:-amt, p:pts, t:now(), m:method});
+  S.ptsHistory.unshift({d:dept, a:amt, p:pts});
+  S.ctrTxns.push({d:dept, a:amt, m:method, t:now()});
+  S.ctrTotal += amt;
+  addAudit('Payment — '+dept, 'BILL-03', fmtR(amt));
+  waAdd({type:'pay', amt, dept, pts, txnId});
+
+  // Update receipt panel
+  const r=$('RCPT'); if(r) r.style.display='block';
+  setText('RC_title','Payment Successful');
+  setText('RC_sub',method+' · '+dept);
+  setText('RC_dept',dept);
+  setText('RC_amt',fmtR(amt));
+  setText('RC_bal',fmtR(S.balance));
+  setText('RC_pts','+'+pts+' pts');
+  setText('RC_id',txnId);
+
+  syncAll();
+  flash('W_bal','dn');
+  toast(`${fmtR(amt)} charged — wallet updated. +${pts} points credited`,'ok');
+}
+
+// ═══ REFUND ═══
+function doRefund(){
+  const amt = parseInt($('R_amt')?.value||0);
+  const method = $('R_method')?.value||'wallet';
+  if(!amt||amt<100){ toast('Enter a valid refund amount (min ₹100)','err'); return; }
+  if(amt>S.balance){ toast(`Refund amount exceeds wallet balance! Balance: ${fmtR(S.balance)}`,'err'); return; }
+
+  if(method==='points'){
+    const pts = Math.round(amt*1.5);
+    S.balance -= amt; S.refunded += amt; S.points += pts;
+    S.txns.unshift({d:'Converted to HealthPoints (1.5×)', a:-amt, p:pts, t:now(), m:'Points Conversion'});
+    addAudit('Points conversion', 'PATIENT', fmtR(amt)+' → +'+pts+' pts');
+    waAdd({type:'pts', amt, pts});
+    toast(`${fmtR(amt)} converted to ${fmt(pts)} HealthPoints (1.5× rate)`,'ok');
+  } else {
+    S.balance -= amt; S.refunded += amt;
+    const label = method==='wallet'?'Kept in wallet':method==='upi'?'UPI Refund':'NEFT Refund';
+    S.txns.unshift({d:'Refund — '+label, a:amt, p:0, t:now(), m:method.toUpperCase()});
+    addAudit('Refund — '+label, 'FIN-01', fmtR(amt));
+    waAdd({type:'refund', amt, method});
+    const timing = method==='wallet'?'instantly (wallet)':method==='upi'?'within seconds (UPI)':'same business day (NEFT)';
+    toast(`${fmtR(amt)} refunded ${timing}`,'ok');
+  }
+  syncAll();
+  flash('W_bal','dn');
+}
+
+// ═══ FINANCE REFUND APPROVAL ═══
+function approveRef(rowId, name, amtStr, method){
+  const amt = parseInt(amtStr);
+  const btn = document.querySelector(`#${rowId} button`);
+  if(btn){ btn.disabled=true; btn.textContent='Approved ✓'; btn.style.background='#ccc'; }
+  S.finPend = Math.max(0, S.finPend-1);
+  addAudit('Refund approved — '+name+' ('+method+')', 'FIN-01', fmtR(amt));
+  syncAll();
+  toast(`Refund approved for ${name} — ${fmtR(amt)} via ${method}`,'ok');
+}
+
+// ═══ LEAKAGE ═══
+function renderLeakage(){
+  const c=$('LK_alerts'); if(!c) return;
+  const active = S.leakAlerts.filter(a=>!a.done).length;
+  setText('LK_active_badge', active+' active alerts');
+  const lkTotal = (S.lkRecovered/100000).toFixed(1).replace(/\.0$/,'');
+  setText('LK_rec_badge', '₹'+lkTotal+'L recovered');
+  c.innerHTML = S.leakAlerts.map(a=>{
+    const cls = a.lv==='h'?'alrt-h':a.lv==='m'?'alrt-m':'alrt-l';
+    const btn = a.done
+      ? '<span class="badge bg-g">Resolved ✓</span>'
+      : `<button class="btn btn-d btn-xs" style="white-space:nowrap" onclick="resolveAlert('${a.id}')">Resolve</button>`;
+    return `<div class="alrt ${cls}" style="${a.done?'opacity:.45':''}">
+      <div class="adot"></div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">${a.title}</div>
+        <div style="font-size:12px;color:var(--ink3)">${a.desc}</div>
+        <div style="font-size:10px;color:#999;margin-top:2px">${a.time}</div>
+      </div>${btn}</div>`;
+  }).join('');
+
+  const db=$('DEPT_bars'); if(!db) return;
+  const depts=[['Radiology',81,'prog-r'],['Laboratory',89,'prog-a'],['OPD',97,''],['Pharmacy',94,''],['Surgery',98,'']];
+  db.innerHTML=depts.map(([n,p,c2])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${n}</span><span style="${p<85?'color:var(--r)':p<95?'color:var(--a)':'color:var(--g)'}">${p}%</span></div><div class="prog"><div class="prog-fill ${c2}" style="width:${p}%"></div></div></div>`).join('');
+}
+
+function resolveAlert(id){
+  const a=S.leakAlerts.find(x=>x.id===id);
+  if(!a||a.done) return;
+  a.done=true;
+  S.lkRecovered += a.amt;
+  addAudit('Leakage resolved — '+a.title, 'FIN-01', fmtR(a.amt));
+  syncAll();
+  toast(`Alert resolved — ${fmtR(a.amt)} recovered and added to monthly total`,'ok');
+}
+
+// ═══ KIOSK ═══
+const KS={screen:'home'};
+function kRender(){
+  const el=$('KIOSK_screen'); if(!el) return;
+  const screens = {
+    home:`<div style="text-align:center;padding:14px 0 10px">
+      <div style="font-size:20px;font-weight:700;color:var(--td)">SalusPay</div>
+      <div style="font-size:12px;color:var(--ink3);margin:2px 0 10px">Self-Service Wallet Terminal</div>
+      <select style="font-size:12px;padding:4px 10px;border:1px solid var(--brd);border-radius:6px;margin-bottom:14px">
+        <option>English</option><option>Tamil</option><option>Hindi</option><option>Kannada</option><option>Telugu</option><option>Malayalam</option>
+      </select></div>
+      <button class="kbtn kbtn-p" onclick="kGo('pay')">Pay a bill</button>
+      <button class="kbtn kbtn-p" onclick="kGo('load')">Load wallet</button>
+      <button class="kbtn kbtn-p" onclick="kGo('balance')">Check balance & history</button>
+      <button class="kbtn kbtn-p" onclick="kGo('refund')">Request refund</button>
+      <button class="kbtn kbtn-s" onclick="kGo('points')">HealthPoints & CareCircle</button>
+      <button class="kbtn kbtn-s" onclick="kGo('print')">Print receipt</button>`,
+
+    pay:`<div style="display:flex;align-items:center;gap:7px;margin-bottom:13px"><button onclick="kGo('home')" style="background:none;border:none;font-size:20px;color:var(--t);cursor:pointer">←</button><div style="font-size:15px;font-weight:600">Pay a bill</div></div>
+      <div class="frow"><label>UHID or mobile number</label><input id="K_uid" value="APC-00421"></div>
+      <button class="kbtn kbtn-p" onclick="kLookup()">Find my wallet</button>
+      <div id="K_found" style="display:none">
+        <div style="background:var(--tl);border-left:4px solid var(--t);border-radius:8px;padding:12px;margin-bottom:10px">
+          <div style="font-weight:600">Priya Ramesh</div>
+          <div style="font-size:20px;font-weight:700;color:var(--td)">₹${fmt(S.balance)} available</div>
+        </div>
+        <select id="K_dept" style="width:100%;padding:9px 12px;border:1.5px solid var(--brd2);border-radius:8px;font-size:13px;margin-bottom:10px">
+          <option>OPD / Consultation</option><option>Pharmacy</option><option>Laboratory</option><option>Radiology</option>
+        </select>
+        <input id="K_amt" type="number" value="1500" style="width:100%;padding:9px 12px;border:1.5px solid var(--brd2);border-radius:8px;font-size:13px;margin-bottom:10px" placeholder="Bill amount (₹)">
+        <button class="kbtn kbtn-p" onclick="kPay()">Confirm payment</button>
+        <button class="kbtn kbtn-s" onclick="kGo('home')">Cancel</button>
+      </div>`,
+
+    balance:`<div style="display:flex;align-items:center;gap:7px;margin-bottom:13px"><button onclick="kGo('home')" style="background:none;border:none;font-size:20px;color:var(--t);cursor:pointer">←</button><div style="font-size:15px;font-weight:600">Balance & history</div></div>
+      <div style="background:linear-gradient(135deg,#085F5F,#0B9B8A);border-radius:10px;padding:16px;color:#fff;margin-bottom:12px">
+        <div style="font-size:11px;opacity:.6">Priya Ramesh · APC-00421</div>
+        <div style="font-size:28px;font-weight:700;margin:4px 0">₹${fmt(S.balance)}</div>
+        <div style="display:flex;gap:16px;margin-top:6px">
+          <div><div style="font-size:9px;opacity:.55">POINTS</div><div style="font-weight:600">${fmt(S.points)}</div></div>
+          <div><div style="font-size:9px;opacity:.55">TIER</div><div style="font-weight:600">${S.tier}</div></div>
+        </div>
+      </div>
+      ${S.txns.slice(0,4).map(t=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--brd);font-size:12px"><span>${t.d}</span><span style="color:${t.a>0?'var(--g)':'var(--r)'}">${fmtR(Math.abs(t.a))}</span></div>`).join('')}
+      <button class="kbtn kbtn-p" style="margin-top:12px" onclick="kPrint()">Print statement</button>
+      <button class="kbtn kbtn-s" onclick="kGo('home')">Back</button>`,
+
+    refund:`<div style="display:flex;align-items:center;gap:7px;margin-bottom:13px"><button onclick="kGo('home')" style="background:none;border:none;font-size:20px;color:var(--t);cursor:pointer">←</button><div style="font-size:15px;font-weight:600">Request refund</div></div>
+      <div style="background:var(--gl);border-left:4px solid var(--g);border-radius:8px;padding:12px;margin-bottom:12px">
+        <div style="font-weight:600;color:var(--g)">Available for refund: ₹${fmt(S.balance)}</div>
+      </div>
+      <input id="K_ref_amt" type="number" value="5000" style="width:100%;padding:9px 12px;border:1.5px solid var(--brd2);border-radius:8px;font-size:13px;margin-bottom:10px" placeholder="Refund amount (₹)">
+      <select id="K_ref_method" style="width:100%;padding:9px 12px;border:1.5px solid var(--brd2);border-radius:8px;font-size:13px;margin-bottom:10px">
+        <option>Keep in wallet (instant)</option><option>UPI — instant</option><option>Bank NEFT — same day</option>
+      </select>
+      <button class="kbtn kbtn-p" onclick="kRefund()">Initiate refund instantly</button>
+      <button class="kbtn kbtn-s" onclick="kGo('home')">Back</button>`,
+
+    load:`<div style="display:flex;align-items:center;gap:7px;margin-bottom:13px"><button onclick="kGo('home')" style="background:none;border:none;font-size:20px;color:var(--t);cursor:pointer">←</button><div style="font-size:15px;font-weight:600">Load wallet</div></div>
+      <button class="kbtn kbtn-p" onclick="kLoad(20000,'UPI Kiosk')">Pay by UPI / QR scan (₹20,000 demo)</button>
+      <button class="kbtn kbtn-p" onclick="kLoad(30000,'Card Kiosk')">Pay by debit / credit card (₹30,000 demo)</button>
+      <button class="kbtn kbtn-s" onclick="kGo('home')">Cash → visit billing counter</button>
+      <button class="kbtn kbtn-s" onclick="kGo('home')">Back</button>`,
+
+    points:`<div style="display:flex;align-items:center;gap:7px;margin-bottom:13px"><button onclick="kGo('home')" style="background:none;border:none;font-size:20px;color:var(--t);cursor:pointer">←</button><div style="font-size:15px;font-weight:600">HealthPoints</div></div>
+      <div style="background:var(--al);border-left:4px solid var(--a);border-radius:8px;padding:14px;margin-bottom:12px">
+        <div style="font-size:16px;font-weight:600;color:var(--a)">${fmt(S.points)} HealthPoints</div>
+        <div style="font-size:12px;color:var(--ink3)">Worth ₹${fmt(Math.round(S.points*0.2))}</div>
+        <div class="prog" style="margin-top:8px;background:rgba(180,83,0,.2)"><div class="prog-fill prog-a" style="width:${Math.min(100,Math.round(S.points/2000*100))}%"></div></div>
+        <div style="font-size:10px;color:var(--ink3);margin-top:3px">${fmt(Math.max(0,2000-S.points))} pts to Platinum</div>
+      </div>
+      <div style="background:var(--tl);border-left:4px solid var(--t);border-radius:8px;padding:12px;margin-bottom:12px">
+        <div style="font-weight:600;color:var(--td)">${S.tier} CareCircle Member</div>
+        <div style="font-size:12px;color:var(--ink3)">10% discounts · 2× HealthPoints</div>
+      </div>
+      <button class="kbtn kbtn-p" onclick="kUpgrade()">Upgrade to Platinum — ₹2,999</button>
+      <button class="kbtn kbtn-s" onclick="kGo('home')">Back</button>`,
+
+    print:`<div style="display:flex;align-items:center;gap:7px;margin-bottom:13px"><button onclick="kGo('home')" style="background:none;border:none;font-size:20px;color:var(--t);cursor:pointer">←</button><div style="font-size:15px;font-weight:600">Print receipt</div></div>
+      <select style="width:100%;padding:9px 12px;border:1.5px solid var(--brd2);border-radius:8px;font-size:13px;margin-bottom:10px">
+        <option>Last transaction</option><option>Today's summary</option><option>Section 80D annual report</option>
+      </select>
+      <button class="kbtn kbtn-p" onclick="kPrint()">Print</button>
+      <button class="kbtn kbtn-s" onclick="kGo('home')">Back</button>`,
+  };
+  el.innerHTML = screens[KS.screen]||screens.home;
+}
+
+function kGo(s){ KS.screen=s; kRender(); }
+function kLookup(){ const f=$('K_found'); if(f) f.style.display='block'; }
+function kPay(){
+  const amt=parseInt($('K_amt')?.value||0);
+  const dept=$('K_dept')?.value||'OPD';
+  if(!amt||amt<1){ toast('Enter bill amount','err'); return; }
+  if(amt>S.balance){ toast('Insufficient balance','err'); return; }
+  const pts=Math.round(amt*0.03);
+  S.balance-=amt; S.spent+=amt; S.points+=pts; S.kTxns++;
+  S.txns.unshift({d:dept, a:-amt, p:pts, t:now(), m:'Kiosk'});
+  S.ptsHistory.unshift({d:dept, a:amt, p:pts});
+  S.ctrTxns.push({d:dept, a:amt, m:'Kiosk', t:now()}); S.ctrTotal+=amt;
+  addAudit('Kiosk payment — '+dept,'KIOSK',fmtR(amt));
+  waAdd({type:'pay', amt, dept, pts, txnId:'SP'+Math.floor(Math.random()*9000000+1000000)});
+  syncAll(); kGo('home');
+  toast(`${fmtR(amt)} paid via kiosk — wallet updated`,'ok');
+}
+function kRefund(){
+  const amt=parseInt($('K_ref_amt')?.value||0);
+  if(!amt||amt>S.balance){ toast('Invalid refund amount','err'); return; }
+  const method=$('K_ref_method')?.value||'UPI';
+  S.balance-=amt; S.refunded+=amt; S.kRefs++;
+  S.txns.unshift({d:'Kiosk refund', a:amt, p:0, t:now(), m:'Kiosk'});
+  addAudit('Kiosk refund','KIOSK',fmtR(amt));
+  waAdd({type:'refund', amt, method});
+  syncAll(); kGo('home');
+  toast(`${fmtR(amt)} refund initiated via kiosk`,'ok');
+}
+function kPrint(){ S.kRcts++; syncAll(); kGo('home'); toast('Receipt printing — collect from tray','info'); }
+function kLoad(v,m){
+  S.balance+=v; S.loaded+=v; S.kTxns++;
+  S.txns.unshift({d:'Wallet loaded ('+m+')', a:v, p:0, t:now(), m:m});
+  addAudit('Kiosk load','KIOSK',fmtR(v));
+  waAdd({type:'load', amt:v});
+  syncAll(); kGo('home');
+  toast(`${fmtR(v)} loaded via kiosk — wallet updated`,'ok');
+}
+function kUpgrade(){
+  if(S.tier==='Platinum'){ toast('Already on Platinum tier','info'); return; }
+  if(S.balance<2999){ toast('Insufficient balance for upgrade','err'); return; }
+  S.balance-=2999; S.tier='Platinum'; S.points+=200;
+  S.txns.unshift({d:'CareCircle Platinum upgrade', a:-2999, p:200, t:now(), m:'Kiosk'});
+  S.ptsHistory.unshift({d:'Platinum upgrade bonus', a:2999, p:200});
+  addAudit('CareCircle upgraded — Platinum','KIOSK',fmtR(2999));
+  syncAll(); kGo('home');
+  toast('Upgraded to Platinum CareCircle! +200 bonus points','ok');
+}
+
+// ═══ LOYALTY ═══
+function calcRedeem(){
+  const bill=parseInt($('RD_bill')?.value)||0;
+  const pts=parseInt($('RD_pts')?.value)||0;
+  const maxPts=Math.floor(bill*0.2/0.2);
+  const use=Math.min(pts,S.points,maxPts);
+  const val=Math.round(use*0.2);
+  const newBill=bill-val;
+  const prev=$('RD_preview');
+  if(prev) prev.textContent=`Using ${fmt(use)} pts (₹${fmt(val)}) — bill drops from ₹${fmt(bill)} to ₹${fmt(newBill)}. Remaining points: ${fmt(S.points-use)}`;
+}
+function doRedeem(){
+  const bill=parseInt($('RD_bill')?.value)||0;
+  const pts=parseInt($('RD_pts')?.value)||0;
+  const maxPts=Math.floor(bill*0.2/0.2);
+  const use=Math.min(pts,S.points,maxPts);
+  if(!use){ toast('No points available to redeem','err'); return; }
+  const val=Math.round(use*0.2);
+  S.points-=use;
+  S.ptsHistory.unshift({d:'Points redeemed (bill discount)', a:bill, p:-use});
+  addAudit('HealthPoints redeemed','PATIENT',use+' pts = ₹'+fmt(val)+' discount');
+  syncAll();
+  toast(`${fmt(use)} pts redeemed — saved ₹${fmt(val)} on bill`,'ok');
+}
+function doUpgrade(){
+  if(S.tier==='Platinum'){ toast('Already on Platinum tier','info'); return; }
+  if(S.balance<2999){ toast(`Insufficient balance! Need ₹2,999, have ${fmtR(S.balance)}`,'err'); return; }
+  S.balance-=2999; S.tier='Platinum'; S.points+=200; S.ccMembers++;
+  S.txns.unshift({d:'CareCircle Platinum upgrade', a:-2999, p:200, t:now(), m:'Wallet'});
+  S.ptsHistory.unshift({d:'Membership upgrade bonus', a:2999, p:200});
+  addAudit('CareCircle upgraded — Platinum','PATIENT',fmtR(2999));
+  waAdd({type:'pay', amt:2999, dept:'CareCircle Platinum Upgrade', pts:200, txnId:'MEM'+Math.floor(Math.random()*999999)});
+  syncAll();
+  flash('W_bal','dn');
+  toast('Upgraded to Platinum CareCircle! +200 bonus points credited','ok');
+}
+
+// ═══ DISCHARGE ═══
+function sendDischarge(){
+  S.dcSent=true;
+  const ref=Math.max(0,S.balance-60000);
+  const c=$('DC_wa_chat');
+  c.innerHTML=`<div class="wab wab-in"><strong>Discharge Settlement — Priya Ramesh</strong><br><br>Room 402 · 3 nights<br>Total bill: ₹60,000<br>Advance: ₹${fmt(S.balance)}<br><br><strong>Refundable balance: ₹${fmt(ref)}</strong><br><br>Choose refund method:<br>1️⃣ Keep in wallet (instant)<br>2️⃣ UPI transfer (instant)<br>3️⃣ Bank NEFT (same day)<br>4️⃣ Convert to HealthPoints (1.5×)<div class="wats">${now()} ✓✓</div></div>`;
+  c.scrollTop=c.scrollHeight;
+  $('DC_wa_inp').disabled=false;
+  toast('Discharge settlement sent to patient WhatsApp','ok');
+}
+function discReply(){
+  if(!S.dcSent){ toast('Click "Send discharge settlement" first','err'); return; }
+  const inp=$('DC_wa_inp'); const v=inp.value.trim(); if(!v) return;
+  const c=$('DC_wa_chat');
+  c.innerHTML+=`<div class="wab wab-out">${v}<div class="wats">${now()} ✓✓</div></div>`;
+  inp.value=''; inp.disabled=true;
+
+  const ref=Math.max(0,S.balance-60000);
+  const methods={'1':'Kept in wallet','2':'UPI instant','3':'Bank NEFT','4':'HealthPoints (1.5×)'};
+  const mLabel=methods[v]||methods['2'];
+
+  setTimeout(()=>{
+    const pts=Math.round(ref*0.03);
+    if(v==='4'){
+      const ptsConv=Math.round(ref*1.5);
+      S.balance-=ref; S.refunded+=ref; S.points+=ptsConv;
+      S.txns.unshift({d:'Discharge — converted to points', a:-ref, p:ptsConv, t:now(), m:'Discharge'});
+    } else {
+      S.balance-=ref; S.refunded+=ref; S.points+=pts;
+      S.txns.unshift({d:'Discharge refund ('+mLabel+')', a:ref, p:pts, t:now(), m:'Discharge'});
+    }
+    S.dcCount++;
+    addAudit('Discharge settlement processed','SYSTEM',fmtR(ref));
+    syncAll();
+    c.innerHTML+=`<div class="wab wab-in wab-ok"><strong>✅ Refund Processed!</strong><br><br>Amount: ₹${fmt(ref)}<br>Method: ${mLabel}<br>Status: Instant<br><br>Points this stay: +${fmt(pts)} pts<br>Total points: ${fmt(S.points)} pts<br><br>Thank you Priya! Get well soon 🙏<div class="wats">${now()} ✓✓</div></div>`;
+    c.innerHTML+=`<div class="wab wab-in"><strong>Section 80D Report</strong><br>Eligible expenses: ₹60,000<br>Annual PDF → [Download]<div class="wats">${now()} ✓✓</div></div>`;
+    c.scrollTop=c.scrollHeight;
+    toast(`Discharge complete — ₹${fmt(ref)} refunded, wallet updated`,'ok');
+  },1000);
+}
+
+// ═══ WHATSAPP ═══
+function waAdd(data){ S.waHistory.push({...data, ts:now()}); renderWA(); }
+function renderWA(){
+  const c=$('WA_chat'); if(!c) return;
+  let html='';
+  if(S.waHistory.length===0){
+    html=`<div class="wab wab-in"><strong>Welcome to SalusPay, Priya! 👋</strong><br>Your wallet is ready.<br><br><strong>Balance: ${fmtR(S.balance)}</strong><br>HealthPoints: ${fmt(S.points)} pts (₹${fmt(Math.round(S.points*0.2))})<br>CareCircle: ${S.tier}<div class="wats">Just now ✓✓</div></div>`;
+  } else {
+    S.waHistory.slice(-8).forEach(m=>{
+      if(m.type==='load') html+=`<div class="wab wab-in wab-ok">✅ <strong>Wallet Loaded!</strong><br>Amount: ${fmtR(m.amt)}<br>New balance: ${fmtR(S.balance)}<div class="wats">${m.ts} ✓✓</div></div>`;
+      if(m.type==='pay') html+=`<div class="wab wab-in"><strong>Payment Confirmed</strong><br>Dept: ${m.dept}<br>Paid: ${fmtR(m.amt)}<br>Balance: ${fmtR(S.balance)}<br>Points earned: +${m.pts}<br>TXN: ${m.txnId}<div class="wats">${m.ts} ✓✓</div></div>`;
+      if(m.type==='refund') html+=`<div class="wab wab-in wab-ok">✅ <strong>Refund Processed!</strong><br>Amount: ${fmtR(m.amt)}<br>Method: ${m.method||'Wallet'}<br>Balance: ${fmtR(S.balance)}<div class="wats">${m.ts} ✓✓</div></div>`;
+      if(m.type==='pts') html+=`<div class="wab wab-in wab-ok">⭐ <strong>Points Converted!</strong><br>${fmtR(m.amt)} → +${fmt(m.pts)} HealthPoints (1.5×)<br>Total: ${fmt(S.points)} pts<div class="wats">${m.ts} ✓✓</div></div>`;
+    });
+  }
+  c.innerHTML=html; c.scrollTop=c.scrollHeight;
+}
+function waReply(){
+  const inp=$('WA_inp'); const v=inp.value.trim(); if(!v) return;
+  const c=$('WA_chat');
+  c.innerHTML+=`<div class="wab wab-out">${v}<div class="wats">${now()} ✓✓</div></div>`;
+  inp.value='';
+  setTimeout(()=>{
+    const vl=v.toLowerCase();
+    let resp;
+    if(vl.includes('balance')||vl==='1') resp=`<strong>Balance: ${fmtR(S.balance)}</strong><br>Points: ${fmt(S.points)} pts (₹${fmt(Math.round(S.points*0.2))})<br>Tier: ${S.tier} CareCircle`;
+    else if(vl.includes('history')||vl==='4') resp=S.txns.length?`Last: ${S.txns[0].d} — ${fmtR(Math.abs(S.txns[0].a))}`:'No transactions yet';
+    else if(vl.includes('point')) resp=`HealthPoints: ${fmt(S.points)} pts<br>Worth: ₹${fmt(Math.round(S.points*0.2))}<br>${fmt(Math.max(0,2000-S.points))} pts to Platinum`;
+    else if(vl.includes('refund')||vl==='3') resp='To refund: go to the Patient Wallet tab and use the Request Refund section. Methods: Wallet (instant) / UPI (instant) / NEFT (same day)';
+    else resp=`Hi Priya! Balance: <strong>${fmtR(S.balance)}</strong> · Points: ${fmt(S.points)}<br>Reply: 1=Balance · 3=Refund · 4=History`;
+    c.innerHTML+=`<div class="wab wab-in">${resp}<div class="wats">${now()} ✓✓</div></div>`;
+    c.scrollTop=c.scrollHeight;
+  },700);
+}
+
+// ═══ NAVIGATION ═══
+function goTab(id, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  $('pan-'+id)?.classList.add('on');
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='kiosk') kRender();
+  syncAll();
+}
+function swTab(el,grp){
+  document.querySelectorAll(`#${grp} .stab`).forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+function show(id){ const e=$(id); if(e) e.style.display='block'; }
+function hide(...ids){ ids.forEach(id=>{ const e=$(id); if(e) e.style.display='none'; }); }
+function showOnly(show,...rest){ $(show).style.display='block'; rest.forEach(id=>{ const e=$(id); if(e) e.style.display='none'; }); $('RCPT').style.display='none'; }
+function adminNav(el,show){
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('#ADMIN_main > div').forEach(d=>d.style.display='none');
+  $(show).style.display='block';
+}
+function showPatient(id){
+  const e=$(id); if(!e) return; e.style.display='block';
+  setText('UR_bal', fmt(S.balance)); setText('MR_bal', fmt(S.balance)); setText('UR_tier', S.tier);
+  toast('Patient found — balance loaded from live wallet','info');
+}
+function genQR(type){
+  const amt=parseInt($('QR_amt')?.value||1500);
+  $('QR_box').innerHTML=`<div style="font-size:11px;color:var(--ink3);margin-bottom:8px">${type==='dynamic'?'Dynamic QR — ₹'+fmt(amt)+' locked':'Static QR — patient enters amount'}</div><div style="width:84px;height:84px;background:#fff;border:2px solid var(--t);border-radius:8px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3);text-align:center;font-family:monospace">QR<br>${type==='dynamic'?'₹'+fmt(amt):''}</div><div style="font-size:10px;color:var(--td);font-weight:600;margin-top:6px">${type==='dynamic'?'Amount pre-locked':'Patient enters amount'}</div>`;
+  toast('QR generated ('+type+')','info');
+}
+function updLabel(srcId, lblId){
+  const v=parseInt($(srcId)?.value)||0;
+  const e=$(lblId); if(e) e.textContent=fmt(v);
+}
+function activateBranch(){
+  $('NAND_status').textContent='Live'; $('NAND_status').className='badge bg-g';
+  $('NAND_btn').textContent='Configure'; $('NAND_btn').className='btn btn-g btn-xs'; $('NAND_btn').onclick=null;
+  toast('Apollo Nandanam branch activated and connected!','ok');
+}
+
+// ═══ RESET ═══
+function resetAll(){
+  S.balance=83500; S.points=1240; S.tier='Gold'; S.loaded=100000; S.spent=14000; S.refunded=2500;
+  S.txns=[{d:'Cardiology OPD',a:-1500,p:45,t:'9:33 AM',m:'QR'},{d:'Pharmacy',a:-3200,p:96,t:'9:15 AM',m:'UHID'},{d:'Lab — CBC Panel',a:-850,p:25,t:'8:50 AM',m:'Mobile'},{d:'Radiology — MRI',a:-8500,p:255,t:'8:30 AM',m:'POS'},{d:'Refund — balance',a:2500,p:0,t:'8:00 AM',m:'UPI Refund'}];
+  S.ctrTxns=[]; S.ctrTotal=0; S.auditLog=[]; S.ptsHistory=[]; S.waHistory=[];
+  S.kTxns=0; S.kRcts=0; S.kRefs=0; S.dcCount=0; S.dcSent=false; S.finPend=3;
+  S.lkRecovered=22800000; S.ccMembers=842;
+  S.leakAlerts.forEach(a=>a.done=false);
+  ['PR_1','PR_2','PR_3'].forEach(id=>{ const r=$(id); if(r){ const b=r.querySelector('button'); if(b){b.disabled=false; b.textContent=id==='PR_3'?'Dual approve':'Approve'; b.style.background='';} } });
+  S.finPend=3;
+  const rcpt=$('RCPT'); if(rcpt) rcpt.style.display='none';
+  const dcChat=$('DC_wa_chat'); if(dcChat) dcChat.innerHTML='';
+  const dcInp=$('DC_wa_inp'); if(dcInp){dcInp.disabled=false; dcInp.value='';}
+  ['UHID_res','MOB_res'].forEach(id=>{ const e=$(id); if(e) e.style.display='none'; });
+  syncAll(); kRender(); renderWA();
+  toast('Demo reset to initial state — ready for demo','info');
+}
+
+// ═══ INIT ═══
+document.addEventListener('DOMContentLoaded',()=>{
+  syncAll();
+  kRender();
+  renderWA();
+
+  // Live label updates
+  const lu=$('LU_amt'); if(lu) lu.addEventListener('input',()=>updLabel('LU_amt','LU_lbl'));
+  const qa=$('QR_amt'); if(qa) qa.addEventListener('input',()=>updLabel('QR_amt','QR_lbl'));
+  const wa=$('WP_amt'); if(wa) wa.addEventListener('input',()=>updLabel('WP_amt','WP_lbl'));
+  calcRedeem();
+});
+</script>
+</body>
+</html>
